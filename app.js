@@ -318,7 +318,7 @@
       if (b.type === 'dayplan') h += '<ul class="b-plan">' + E.filter(function (x) { return x.day === e.day && x.start >= e.end; }).map(planRow).join('') + '</ul>';
       if (b.type === 'route') {
         h += '<div class="b-route">' + [1, 2].map(function (d) {
-          return '<div><p class="b-kicker">' + (d === 1 ? 'Day One · Wed Dec 2' : 'Day Two · Thu Dec 3') + '</p><ul class="b-plan">' + E.filter(function (x) { return x.day === d && x.kind === 'session'; }).map(planRow).join('') + '</ul></div>';
+          return '<div><p class="b-kicker">' + (d === 1 ? 'Day One · Wed Dec 2' : 'Day Two · Thu Dec 3') + '</p><ul class="b-plan">' + E.filter(function (x) { return x.day === d && (x.kind === 'session' || x.end == null); }).map(planRow).join('') + '</ul></div>';
         }).join('') + '</div>';
       }
       if (b.type === 'nations') h += '<ul class="b-nations">' + D.nations.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
@@ -389,7 +389,7 @@
       loop = requestAnimationFrame(follow);
     }
     window.addEventListener('wheel', function (ev) {
-      if (ev.ctrlKey || ev.target.closest('.bd-notes, .scrolls, #jt-help, textarea')) return;
+      if (ev.ctrlKey || ev.target.closest('.bd-notes, .scrolls, #jt-help, #jt-zoom, textarea')) return;
       ev.preventDefault();
       cancelAnimationFrame(anim); want = null;
       var dy = ev.deltaMode === 1 ? ev.deltaY * 33 : ev.deltaMode === 2 ? ev.deltaY * 600 : ev.deltaY;
@@ -415,17 +415,30 @@
   var HELP = [
     ['→  ↓  Space  PgDn', 'Next point, then next screen (sails on when the stop is done)'], ['←  ↑  PgUp', 'Back'], ['1 – 9', 'Jump to that session stop'], ['Home / End', 'Start / end of the journey'],
     ['C', 'Accent colour: salal or deep blue'],
-    ['N', 'Copy every note collected to the clipboard'], ['F', 'Fullscreen'], ['?', 'Show or hide this list'],
+    ['Z', 'Open the picture or document on screen; again for the next one'], ['N', 'Copy every note collected to the clipboard'], ['F', 'Fullscreen'], ['?', 'Show or hide this list'],
   ];
   document.body.insertAdjacentHTML('beforeend', '<div id="jt-help" hidden><div class="help-in"><h2>Keys</h2><dl>' + HELP.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') +
     '</dl><p>Notes typed on a board are kept in this browser only. Scrolling the wheel also travels.</p></div></div><div id="jt-toast" hidden></div>');
   var help = document.getElementById('jt-help'), toastEl = document.getElementById('jt-toast'), toastT = 0;
   function toast(msg) { toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; }, 2200); }
   help.addEventListener('click', function () { help.hidden = true; });
+  // A picture or document opens full screen on a click (or Z, which steps
+  // through a screen's pictures); a click, Esc or any travel key closes it.
+  document.body.insertAdjacentHTML('beforeend', '<div id="jt-zoom" hidden><img alt=""></div>');
+  var zoom = document.getElementById('jt-zoom');
+  function openZoom(src) { zoom.firstChild.src = src; zoom.hidden = false; }
+  zoom.addEventListener('click', function () { zoom.hidden = true; });
+  document.addEventListener('click', function (ev) { var p = ev.target.closest && ev.target.closest('.b-photos img'); if (p) openZoom(p.src); });
   window.addEventListener('keydown', function (ev) {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
     var nav = D.nav || {}, k = ev.key;
+    if (k === 'z' || k === 'Z') {
+      var pics = all('#content .b-photos img'), at = zoom.hidden ? -1 : pics.findIndex(function (p) { return p.src === zoom.firstChild.src; });
+      if (pics[at + 1]) openZoom(pics[at + 1].src); else zoom.hidden = true;
+      ev.preventDefault(); return;
+    }
+    if (!zoom.hidden && /^(Escape|Arrow|Page| $|Home|End|Backspace)/.test(k)) { zoom.hidden = true; ev.preventDefault(); return; }
     switch (k) {
       case 'ArrowRight': case 'ArrowDown': case 'PageDown': nav.next && nav.next(); break;
       case ' ': ev.shiftKey ? nav.prev && nav.prev() : nav.next && nav.next(); break;
@@ -447,6 +460,9 @@
     }
     ev.preventDefault();
   });
+
+  // Pictures load ahead, so a screen never opens on empty frames.
+  B.forEach(function (b) { (b.photos || []).forEach(function (p) { new Image().src = p; }); });
 
   // Where to start: #b-N opens at beat N.
   var m = /^#b-(\d+)$/.exec(location.hash);

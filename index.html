@@ -158,7 +158,98 @@ body { --rb: clamp(84px, 11.5vh, 130px); }
 .b-photos { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0.6em; margin-top: 0.8em; max-width: 44em; }
 .b-photos img { display: block; width: 100%; height: 30vh; object-fit: cover; border-radius: 0.5em; border: 1.5px solid var(--ink); }
 .has-board .b-mission + .b-board { margin-top: 0.8em; }
+/* ---- one centred system (Cam, 2026-11-24) ----
+   One inset size on every screen (the arrival screens' small one). Every screen
+   sits on the centre axis: headings centred, lists as a centred block with their
+   own text left-aligned. The middle is the middle of the sheet, not of what is
+   left under the top line. Boards fill the height; breakouts are set larger. */
+#port, .dense #port { width: 18.5vh; height: 23.5vh; }
+#head, .dense #head { right: calc(18.5vh + 6vw); }
+#content::after { content: ''; flex: 0 1 8vh; margin: 0; width: auto; animation: none; }
+.beat { flex: none; }
+.beat > * { margin-inline: auto; }
+.beat > .b-kicker, .beat > .b-head, .beat > .b-intro, .beat > .b-ph, .beat > .b-back { text-align: center; max-width: min(100%, 30em); }
+.beat > .b-kicker { max-width: 100%; }
+.beat > .b-intro { max-width: min(100%, 48em); text-wrap: balance; }
+.beat > .b-ph { max-width: min(100%, 46em); }
+.beat > .b-head { font-size: 1.7em; margin-top: 0.15em; }
+/* lists: as wide as they need, in the middle */
+.beat > .b-qs, .beat > .b-objs, .beat > .b-nations { width: fit-content; }
+.beat > .b-qs { max-width: 36em; margin-top: 1em; }
+.beat > .b-qs li { margin-top: 0.6em; }
+.beat > .b-objs { margin-top: 0.7em; max-width: 35em; gap: 0.4em; }
+.beat-objectives > .b-head { font-size: 1.5em; }
+.beat > .b-target { width: fit-content; margin-top: 1.1em; padding: 0.6em 1.3em 0.7em; text-align: center; text-wrap: balance; }
+.beat > .b-nations { margin-top: 0.9em; gap: 0.4em 3.4em; }
+.beat > .b-plan { width: min(100%, 27em); margin-top: 1em; }
+.beat > .b-route { width: 100%; max-width: 40em; margin-top: 0.6em; }
+.b-plan .harbour { font-size: 0.86em; }
+.beat-hold:not(.has-board) .b-lines { text-align: center; max-width: 44em; margin-top: 1em; gap: 0.55em; text-wrap: balance; }
+.beat-hold .b-lines .b-ph { max-width: none; }
+.beat-hold .b-photos { margin-top: 1.1em; }
+/* arriving: title and purpose beside the agenda card, drawn in from the edges */
+.beat.beat-arrive:has(.b-items) { padding-inline: 4vw; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-content: center; column-gap: 2.2em; }
+.beat-arrive:has(.b-items) > .b-items { padding: 0.7em 1.2em 1em; }
+.beat-arrive:has(.b-items) > * { margin-inline: 0; }
+.beat-arrive:has(.b-items) > .b-title { align-self: end; }
+.beat-arrive:has(.b-items) > .b-purpose { align-self: start; }
+.beat-arrive:has(.b-items) > .b-items { align-self: center; }
+.beat-arrive:not(:has(.b-items)) { text-align: center; }
+.beat-arrive:not(:has(.b-items)) > .b-purpose { width: fit-content; max-width: 32em; padding-inline: 1.5em; text-wrap: balance; }
+/* breaks */
+.beat.beat-break:not(.has-board), .beat.beat-adjourn, .beat.beat-close { padding-inline: 10vw; }
+.beat-break .b-mission { margin-top: 1.2em; }
+.beat.beat-break:has(.b-mission) { padding-inline: 9vw; }
+.beat-break .ms-draft p { max-width: none; font-size: 1em; text-wrap: pretty; }
+/* breakouts: larger, in the middle */
+.beat.beat-breakout { font-size: 1em; }
+#content > .beat.beat-breakout { margin-block: auto; }
+.beat-breakout .bo { width: 96%; margin-top: 1.3em; gap: 2.4em; align-items: center; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.beat-breakout .b-cues { justify-content: center; margin-top: 1.8em; font-size: 0.6em; }
+.beat-breakout .bo-qs { padding: 0.9em 1.3em 1.1em; }
+/* boards: the board takes the rest of the sheet */
+#content > .beat.has-board:has(.b-board) { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin-block: 0; }
+#content:has(> .beat.has-board .b-board)::after { flex-basis: 2vh; flex-shrink: 0; }
+.has-board > * { flex: none; width: 100%; }
+.has-board > .b-board { flex: 1 1 0; min-height: 5.5em; display: flex; margin-top: 1.1em; }
+.has-board .board { flex: 1; align-items: stretch; grid-template-rows: minmax(0, 1fr); min-height: 0; }
+.has-board .board:has(.bd-bar) { grid-template-rows: auto minmax(0, 1fr); }
+.has-board .bd-bar { justify-content: center; margin-bottom: 0; }
+.has-board .bd-col { background: rgba(255, 255, 255, 0.86); display: flex; flex-direction: column; min-height: 0; }
+.has-board .bd-col h4 { text-align: center; font-size: 0.82em; }
+.has-board .bd-notes { flex: 1; min-height: 0; max-height: none; align-content: start; }
+.has-board .b-cues { justify-content: center; margin-top: 0.9em; }
+.has-board > .b-mission { margin-top: 0.8em; }
+.has-board .ms-draft p { max-width: none; text-align: center; font-size: 1.05em; text-wrap: balance; }
+.ms-draft { margin-inline: auto; }
+.has-board .ms-draft .ms-k, .ms-work .ms-k { text-align: center; }
+/* a board that only shows earlier notes stays away until there are some */
+.beat:has(.board[data-ro="1"]):not(:has(.bd-notes li)) > .b-board { display: none; }
+#content > .beat.has-board:has(.board[data-ro="1"]):not(:has(.bd-notes li)) { flex: none; margin-block: auto; font-size: 1.15em; }
+#content:has(> .beat .board[data-ro="1"]):not(:has(.bd-notes li))::after { flex: 0 1 8vh; }
+/* the working mission: the whole statement shows as it is typed */
+#content > .beat.has-board.beat-mission { margin-block: auto; }
+.beat-mission .ms-edit .ms-draft p { font-size: 0.8em; text-align: center; }
+.ms-in { field-sizing: content; min-height: 6.2em; max-height: 44vh; font-size: 1.14em; }
+.ms-copy { display: block; margin-inline: auto; }
+/* a screen that only shows the draft mission */
+.beat-hold .ms-draft p { max-width: none; text-align: center; text-wrap: balance; font-size: 1em; }
+.beat-hold .ms-draft .ms-k { text-align: center; }
+.beat-hold .b-mission { margin-top: 1.1em; }
+/* steps get room when nothing sits under them */
+.beat-breakout:not(:has(.b-cues)) .bo-steps li { margin-top: 0.95em; font-size: 1.06em; }
+.beat-breakout:not(:has(.b-cues)) .bo-qs li { margin-top: 0.65em; font-size: 0.88em; }
+/* a closing time in the two days */
+.b-route .harbour { color: var(--muted); }
+/* documents */
+.b-photos:not(:has(img + img)):has(img[src*="/doc-"]) { display: block; text-align: center; margin-top: 0.5em; }
+.b-photos:not(:has(img + img)) img[src*="/doc-"] { display: inline-block; width: auto; height: 60vh; max-height: 60vh; aspect-ratio: auto; }
+.beat:has(.b-photos:not(:has(img + img)) img[src*="/doc-"]) > .b-head { font-size: 1.2em; }
+.beat:has(img[src*="/doc-"]) .b-lines { text-align: center; width: 100%; max-width: none; gap: 1em; margin-top: 2.7em; text-wrap: balance; }
+.beat:has(img[src*="/doc-"]) > .b-head { font-size: 1.4em; }
+.b-objs span, .b-items li, .bo-qs li, .bo-steps li, .b-plan li, .b-qs li { text-wrap: balance; }
 </style>
+<link rel="stylesheet" href="edits.css">
 </head>
 <body>
 <div class="draft-tag">Draft</div>
@@ -208,9 +299,10 @@ body { --rb: clamp(84px, 11.5vh, 130px); }
     var b = B[i];
     // An arrival screen with an agenda card also takes the smaller inset, so the
     // card isn't jammed under it (Cam, 2026-11-17: "too busy in this corner").
-    document.body.classList.toggle('dense', !!b.board || b.type === 'breakout' || b.mission === 'edit' || (b.type === 'arrive' && E[b.e].items.length > 0));
+    document.body.classList.toggle('dense', !!b.board || b.type === 'breakout' || b.mission === 'edit' || (b.type === 'arrive' && E[b.e].items.length > 0) || (b.photos || []).some(function (p) { return p.indexOf('/doc-') > 0; }));
+    document.body.dataset.b = b.id || ''; // edits.css styles one screen by this
     content.innerHTML = D.beatHTML(i); content.scrollTop = 0;
-    rv = D.all('.rv', content); step = all ? rv.length : Math.min(1, rv.length);
+    rv = D.all('.rv', content); step = all || !b.reveal ? rv.length : Math.min(1, rv.length);
     show();
     D.refresh();
     avoid();
@@ -232,8 +324,9 @@ body { --rb: clamp(84px, 11.5vh, 130px); }
       var pr = portEl.getBoundingClientRect(), changed = false;
       els.forEach(function (el) {
         var r = el.getBoundingClientRect();
-        if (!r.width || r.bottom <= pr.top || r.top >= pr.bottom + gap || r.right <= pr.left - gap) return;
+        if (!r.width || el.matches('.b-board') && art.matches('.beat') && r.top > pr.bottom + gap || r.bottom <= pr.top || r.top >= pr.bottom + gap || r.right <= pr.left - gap) return;
         if (el.matches(MOVE)) el.style.marginTop = ((parseFloat(getComputedStyle(el).marginTop) || 0) + pr.bottom + gap - r.top + 1) + 'px';
+        else if (Math.abs((r.left + r.right) / 2 - window.innerWidth / 2) < 5) el.style.maxWidth = Math.max(160, 2 * (pr.left - gap - window.innerWidth / 2)) + 'px'; // stays centred
         else el.style.maxWidth = Math.max(160, pr.left - gap - r.left) + 'px';
         changed = true;
       });
@@ -269,7 +362,7 @@ body { --rb: clamp(84px, 11.5vh, 130px); }
   D.nav = {
     next: function () { if (!passage() && step < rv.length) { step++; show(); } else track.next(); },
     prev: function () { if (!passage() && step > 1) { step--; show(); } else track.prev(); },
-    go: track.go, home: track.home, end: track.end,
+    go: track.go, home: track.home, end: track.end, jump: track.jump,
   };
   document.querySelector('.rb-nav').addEventListener('click', function (ev) { var t = ev.target.closest('[data-go]'); if (t) { D.nav[t.dataset.go](); t.blur(); } });
   buildLine(E[B[D.startBeat].e].day);
