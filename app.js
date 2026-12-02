@@ -455,6 +455,7 @@
   // --- keys ----------------------------------------------------------------------
   var HELP = [
     ['→  ↓  Space  PgDn', 'Next point, then next screen (sails on when the stop is done)'], ['←  ↑  PgUp', 'Back'], ['1 – 9', 'Jump to that session stop'], ['Home / End', 'Start / end of the journey'],
+    ['Hold M', 'Show the journey chart as it stands; let go to come back (or press and hold the corner map)'],
     ['C', 'Accent colour: salal or deep blue'],
     ['Z', 'Open the picture or document on screen; again for the next one'], ['N', 'Copy every note collected to the clipboard'], ['F', 'Fullscreen'], ['?', 'Show or hide this list'],
   ];
@@ -467,6 +468,12 @@
   // through a screen's pictures); a click, Esc or any travel key closes it.
   document.body.insertAdjacentHTML('beforeend', '<div id="jt-zoom" hidden><img alt=""></div>');
   var zoom = document.getElementById('jt-zoom');
+  function peek(on) { document.body.classList.toggle('peek', on); }
+  window.addEventListener('keyup', function (ev) { if (ev.key === 'm' || ev.key === 'M') peek(false); });
+  window.addEventListener('blur', function () { peek(false); });
+  // the same by pressing and holding the corner map
+  document.getElementById('port').addEventListener('pointerdown', function (ev) { if (ev.button === 0) { peek(true); ev.preventDefault(); } });
+  ['pointerup', 'pointercancel'].forEach(function (t) { window.addEventListener(t, function () { if (document.body.classList.contains('peek')) peek(false); }); });
   function openZoom(src) { zoom.firstChild.src = src; zoom.hidden = false; }
   zoom.addEventListener('click', function () { zoom.hidden = true; });
   document.addEventListener('click', function (ev) { var p = ev.target.closest && ev.target.closest('.b-photos img, .ft-photo img'); if (p) openZoom(p.src); });
@@ -474,6 +481,9 @@
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
     var nav = D.nav || {}, k = ev.key;
+    // Hold M: the sheet drops away to show where the fleet is on the full chart,
+    // and comes back on release (Cam, 2026-12-01: "take stock of where we are").
+    if (k === 'm' || k === 'M') { peek(true); ev.preventDefault(); return; }
     if (k === 'z' || k === 'Z') {
       var pics = all('#content .b-photos img, #content .ft-photo img'), at = zoom.hidden ? -1 : pics.findIndex(function (p) { return p.src === zoom.firstChild.src; });
       if (pics[at + 1]) openZoom(pics[at + 1].src); else zoom.hidden = true;
