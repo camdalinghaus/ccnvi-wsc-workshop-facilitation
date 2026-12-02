@@ -104,7 +104,13 @@
       var tx = mw <= vw ? (vw - mw) / 2 : Math.min(0, Math.max(vw - mw, fx * vw - p[0] * S));
       var ty = mh <= vh ? (vh - mh) / 2 : Math.min(0, Math.max(vh - mh, fy * vh - p[1] * S));
       // fit: the whole route stays in view and only the marker moves
-      if (o.fit) { tx = vw / 2 - FIT.cx * S; ty = vh / 2 - FIT.cy * S; }
+      // fit: the whole route stays in view and only the marker moves. Held on the
+      // sheet, so no strip of bare background shows at an edge (Cam, 2026-12-01).
+      if (o.fit) {
+        tx = vw / 2 - FIT.cx * S; ty = vh / 2 - FIT.cy * S;
+        if (mw >= vw) tx = Math.min(0, Math.max(vw - mw, tx));
+        if (mh >= vh) ty = Math.min(0, Math.max(vh - mh, ty));
+      }
       layer.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0)';
       if (small) {
         dot.style.transform = 'translate3d(' + (p[0] * S).toFixed(1) + 'px,' + (p[1] * S).toFixed(1) + 'px,0)';
@@ -299,21 +305,50 @@
       (e.kind === 'session' ? '<span class="b-stop">Stop ' + e.n + (e.place ? ' · ' + esc(e.place) : '') + '</span>' : '<span class="b-stop">' + D.anchor + ' Harbour' + (e.place ? ' · ' + esc(e.place) : '') + '</span>') +
       (e.obj ? '<span class="b-obj">Objective ' + e.obj + '</span>' : '') + '</div>';
   }
+  // Diagrams (figs/, built in) and icon rows. fig is a name or a list of names.
+  function figHTML(f) {
+    var l = [].concat(f);
+    return '<div class="b-figs" style="--n:' + l.length + '">' + l.map(function (k) { return '<figure class="b-fig fig-' + k + '">' + (D.figs[k] || '') + '</figure>'; }).join('') + '</div>';
+  }
+  function iconsHTML(b) {
+    return b.icons ? '<ul class="b-icons" data-n="' + b.icons.length + '">' + b.icons.map(function (x) {
+      return '<li><svg viewBox="0 0 24 24" class="fi" aria-hidden="true">' + (D.icons[x[0]] || '') + '</svg><span>' + esc(un(x[1])) + '</span></li>';
+    }).join('') + '</ul>' : '';
+  }
+  // Paragraphs, with the icon row after the first line that ends in a colon (or at the end).
+  function linesWithIcons(b, cls) {
+    var l = b.lines || [], at = l.findIndex(function (x) { return /:\s*$/.test(x); }), h = '';
+    l.forEach(function (x, n) { h += '<p class="' + cls + '">' + esc(un(x)) + '</p>'; if (n === at) h += iconsHTML(b); });
+    return at < 0 ? h + iconsHTML(b) : h;
+  }
   var planRow = function (x) { return '<li class="' + x.kind + '"><i>' + x.t + '</i>' + esc(x.title) + '</li>'; };
   function beatHTML(i) {
     var b = B[i], e = E[b.e], h = '';
     if (b.type === 'arrive') {
       h += '<h2 class="b-title">' + esc(e.title) + '</h2><p class="b-purpose">' + esc(e.purpose) + '</p>' +
-        (e.items.length ? '<ul class="b-items">' + (e.lead ? '<li class="b-lead">' + esc(e.lead) + ':</li>' : '') + e.items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '');
+        (e.items.length ? '<ul class="b-items">' + (e.lead ? '<li class="b-lead">' + esc(e.lead) + '</li>' : '') + e.items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '');
     } else if (b.type === 'break' || b.type === 'adjourn' || b.type === 'close') {
       h += '<h2 class="b-title">' + esc(e.title) + '</h2>';
       if (b.type === 'adjourn') h += '<p class="b-back">Day Two starts at <b>9:00 am</b>. Coffee from 8:30.</p>';
       if (b.type === 'close') h += '<p class="b-back">' + esc(e.place || '') + '</p>';
+    } else if (b.type === 'feature') {
+      // A speaker's screen: a large photo beside their words (Lena's welcome, 2026-12-01).
+      h += '<div class="ft"><figure class="ft-photo">' + (b.photos || []).map(function (src) { return '<img src="' + esc(src) + '" alt="">'; }).join('') +
+        (b.ph ? '<figcaption>' + esc(un(b.ph)) + '</figcaption>' : '') + '</figure><div class="ft-text">' +
+        (b.by ? '<p class="b-kicker">' + esc(b.by) + '</p>' : '') + '<h3 class="b-head">' + un(b.head || '') + '</h3>' +
+        linesWithIcons(b, 'ft-p') + '</div></div>';
+      return '<article class="beat beat-feature" data-beat="' + i + '">' + h + '</article>';
     } else {
       h += '<p class="b-kicker">' + esc(e.title) + '</p><h3 class="b-head">' + un(b.head || '') + '</h3>';
+      if (b.by) h += '<p class="b-by">' + esc(b.by) + '</p>';
+      if (b.fig && b.type !== 'breakout') h += figHTML(b.fig);
+      if (b.icons) h += iconsHTML(b);
       if (b.type === 'objectives') {
-        h += '<p class="b-intro">' + esc(D.objIntro) + '</p><ol class="b-objs">' + D.objectives.map(function (x) { return '<li class="rv"><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ol>' +
-          '<p class="b-target rv"><b>' + esc(D.target[0]) + '</b>' + esc(D.target[1]) + '</p>';
+        // The three objectives as stops on a course, the target output as the harbour at its end (Cam, 2026-12-01).
+        var OBJ_ICON = ['people', 'buoy', 'north'];
+        h += '<p class="b-intro">' + esc(D.objIntro) + '</p><div class="obj-route"><span class="or-fleet" aria-hidden="true">' + D.fleet + '</span><ol class="or">' + D.objectives.map(function (x, n) {
+          return '<li class="rv"><b>' + x[0] + '</b><span><svg viewBox="0 0 24 24" class="fi" aria-hidden="true">' + (D.icons[OBJ_ICON[n]] || '') + '</svg>' + esc(x[1]) + '</span></li>';
+        }).join('') + '<li class="or-end rv"><b>' + D.anchor + '</b><span><em>' + esc(D.target[0]) + '</em>' + esc(D.target[1]) + '</span></li></ol></div>';
       }
       if (b.type === 'dayplan') h += '<ul class="b-plan">' + E.filter(function (x) { return x.day === e.day && x.start >= e.end; }).map(planRow).join('') + '</ul>';
       if (b.type === 'route') {
@@ -321,14 +356,20 @@
           return '<div><p class="b-kicker">' + (d === 1 ? 'Day One · Wed Dec 2' : 'Day Two · Thu Dec 3') + '</p><ul class="b-plan">' + E.filter(function (x) { return x.day === d && (x.kind === 'session' || x.end == null); }).map(planRow).join('') + '</ul></div>';
         }).join('') + '</div>';
       }
-      if (b.type === 'nations') h += '<ul class="b-nations">' + D.nations.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
-      if (b.type === 'breakout') {
-        h += '<div class="bo"><div class="bo-main"><ol class="bo-steps">' + b.steps.map(function (x) { return '<li class="rv">' + esc(x) + '</li>'; }).join('') + '</ol></div>' +
+      if (b.type === 'nations') h += D.nationLogos ? '<ul class="b-logos">' + D.nations.map(function (x, n) { return '<li><span class="lg">' + D.nationLogos[n] + '</span><span class="lg-n">' + esc(x) + '</span></li>'; }).join('') + '</ul>'
+        : '<ul class="b-nations">' + D.nations.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      if (b.type === 'think') {
+        // Someone thinking the questions out into bubbles (Cam, 2026-12-01).
+        h += '<div class="think" data-n="' + b.qs.length + '">' + (b.qsHead ? '<p class="th-k">' + esc(b.qsHead) + '</p>' : '') +
+          '<svg class="th-person" viewBox="-40 -64 80 76" aria-hidden="true"><circle cx="0" cy="-40" r="17"/><path d="M-30 12 Q-30 -16 0 -16 Q30 -16 30 12 Z"/></svg>' +
+          b.qs.map(function (q, n) { return '<div class="th-b th-' + n + '"><i>' + (n + 1) + '</i><span>' + un(q) + '</span><b class="th-t1"></b><b class="th-t2"></b></div>'; }).join('') + '</div>';
+      } else if (b.type === 'breakout') {
+        h += '<div class="bo' + (b.fig ? ' bo-fig' : '') + '"><div class="bo-main">' + (b.fig ? figHTML(b.fig) : '') + '<ol class="bo-steps">' + b.steps.map(function (x) { return '<li class="rv">' + esc(x) + '</li>'; }).join('') + '</ol></div>' +
           (b.qs ? '<aside class="bo-qs"><h4>' + esc(b.qsHead || 'The questions') + '</h4><ol>' + b.qs.map(function (q) { return '<li>' + un(q) + '</li>'; }).join('') + '</ol></aside>' : '') + '</div>';
       } else if (b.qs) h += '<ol class="b-qs">' + b.qs.map(function (q) { return '<li class="rv">' + un(q) + '</li>'; }).join('') + '</ol>';
       if (b.lines) h += '<ul class="b-lines">' + b.lines.map(function (x) { return '<li class="rv ' + (/^\[/.test(x) ? 'b-ph' : 'b-line') + '">' + esc(un(x)) + '</li>'; }).join('') + '</ul>';
     }
-    if (b.photos && b.photos.length) h += '<div class="b-photos" style="--n:' + b.photos.length + '">' + b.photos.map(function (src) { return '<img src="' + esc(src) + '" alt="">'; }).join('') + '</div>';
+    if (b.photos && b.photos.length && b.type !== 'feature') h += '<div class="b-photos" style="--n:' + b.photos.length + '">' + b.photos.map(function (src) { return '<img src="' + esc(src) + '" alt="">'; }).join('') + '</div>';
     if (b.mission) h += missionHTML(b.mission);
     if (b.ph) h += '<p class="b-ph">' + esc(un(b.ph)) + '</p>';
     if (b.board) h += '<div class="b-board">' + boardHTML(b.board) + '</div>';
@@ -428,13 +469,13 @@
   var zoom = document.getElementById('jt-zoom');
   function openZoom(src) { zoom.firstChild.src = src; zoom.hidden = false; }
   zoom.addEventListener('click', function () { zoom.hidden = true; });
-  document.addEventListener('click', function (ev) { var p = ev.target.closest && ev.target.closest('.b-photos img'); if (p) openZoom(p.src); });
+  document.addEventListener('click', function (ev) { var p = ev.target.closest && ev.target.closest('.b-photos img, .ft-photo img'); if (p) openZoom(p.src); });
   window.addEventListener('keydown', function (ev) {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
     var nav = D.nav || {}, k = ev.key;
     if (k === 'z' || k === 'Z') {
-      var pics = all('#content .b-photos img'), at = zoom.hidden ? -1 : pics.findIndex(function (p) { return p.src === zoom.firstChild.src; });
+      var pics = all('#content .b-photos img, #content .ft-photo img'), at = zoom.hidden ? -1 : pics.findIndex(function (p) { return p.src === zoom.firstChild.src; });
       if (pics[at + 1]) openZoom(pics[at + 1].src); else zoom.hidden = true;
       ev.preventDefault(); return;
     }

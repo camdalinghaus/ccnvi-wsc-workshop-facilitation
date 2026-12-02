@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Journey Together — workshop page (draft)</title>
+<title>Journey Together — workshop page</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&amp;family=Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&amp;family=Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700;6..72,800&amp;display=swap">
 <link rel="stylesheet" href="app.css">
 <style>
 /* Direction C, "Passage": at a stop the content has the whole screen, with
@@ -248,11 +248,212 @@ body { --rb: clamp(84px, 11.5vh, 130px); }
 .beat:has(img[src*="/doc-"]) .b-lines { text-align: center; width: 100%; max-width: none; gap: 1em; margin-top: 2.7em; text-wrap: balance; }
 .beat:has(img[src*="/doc-"]) > .b-head { font-size: 1.4em; }
 .b-objs span, .b-items li, .bo-qs li, .bo-steps li, .b-plan li, .b-qs li { text-wrap: balance; }
+/* ---- diagrams, icons, the speaker screen, clickable day line (Cam, 2026-12-01) ----
+   Figures are inline SVG from figs/ (figs-src.mjs, ../wsc-map/build-map.mjs);
+   their colours come from these classes, so the accent switch carries through. */
+.fig { display: block; width: 100%; height: auto; overflow: visible; }
+.b-figs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2.2em; align-items: center; width: 100%; max-width: 58em; margin-top: 0.9em; }
+.beat > .b-figs { margin-inline: auto; }
+.b-fig { margin: 0; min-width: 0; }
+.b-by { text-align: center; font-family: var(--font-mono); font-size: 0.5em; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0.5em auto 0; }
+.fg-p { fill: var(--ink); } .fg-pa { fill: var(--accent); }
+.fg-badge circle { fill: var(--accent); stroke: #FFFFFF; stroke-width: 3; }
+.fg-badge text { fill: #FFFFFF; font-family: var(--font-mono); font-weight: 600; font-size: 15px; }
+.fg-lab { font-family: var(--font-mono); font-size: 14.5px; letter-spacing: 0.03em; fill: var(--ink-2); }
+.fg-lab-quiet { fill: var(--muted); font-size: 13px; }
+.fg-lab-on { fill: var(--accent); font-weight: 600; }
+.fg-arrow { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+.fg-arrow-soft { stroke: var(--accent); stroke-dasharray: 5 4; }
+.fg-headp { fill: var(--ink); }
+.fg-heada { fill: var(--accent); }
+.fg-circ { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linecap: round; }
+.fg-room { fill: #F8FBFC; stroke: var(--ink); stroke-width: 1.5; }
+.fg-room-2 { fill: #FFFFFF; }
+.fg-sheet { fill: #FFFFFF; stroke: var(--ink); stroke-width: 1.5; }
+.fg-pnum { font-family: var(--font-display); font-weight: 700; font-size: 20px; fill: var(--accent); }
+.fg-st0 { fill: var(--buff); stroke: #B99A4A; stroke-width: 0.6; }
+.fg-st1 { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 0.6; }
+.fg-loop { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-dasharray: 0.1 7; stroke-linecap: round; }
+.fg-table { fill: var(--buff-2); stroke: var(--ink); stroke-width: 1.5; }
+.fg-dot { fill: var(--accent); }
+.fg-line { stroke: var(--ink-2); stroke-width: 2.2; stroke-linecap: round; }
+.fg-tray { fill: var(--ground-2); stroke: var(--ink); stroke-width: 1.5; }
+.fg-moon { fill: var(--buff); stroke: var(--ink); stroke-width: 1.2; }
+.fg-board { fill: #FFFFFF; stroke: var(--ink); stroke-width: 1.5; }
+.fg-row { fill: var(--rule-2); }
+.fg-row-on { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
+.fg-tick { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.fg-pad { fill: #FFFFFF; stroke: var(--accent); stroke-width: 1.6; }
+.fg-panel { fill: #F8FBFC; stroke: var(--rule); stroke-width: 1.5; }
+.fg-panel-on { fill: #FFFFFF; stroke: var(--accent); stroke-width: 2.2; }
+.fg-kick { font-family: var(--font-mono); font-weight: 600; font-size: 15px; letter-spacing: 0.14em; fill: var(--accent); }
+.fg-title { font-family: var(--font-display); font-weight: 700; font-size: 25px; fill: var(--ink); }
+.fg-node { fill: #FFFFFF; stroke: var(--ink); stroke-width: 1.8; }
+.fg-node-gov { fill: var(--ground-2); }
+.fg-node-ghost { fill: rgba(255, 255, 255, 0.6); stroke: var(--muted); stroke-dasharray: 5 4; }
+.fg-nlab { font-family: var(--font-display); font-weight: 600; font-size: 19px; fill: var(--ink); }
+.fg-thin { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.fg-bond { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+.fg-tie { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+.fg-tie-a { stroke: var(--ink-2); stroke-width: 2.2; }
+.fg-span { fill: none; stroke: var(--muted); stroke-width: 2; }
+.fg-span-on { stroke: var(--accent); stroke-width: 2.6; }
+.fg-grid { stroke: var(--rule); stroke-width: 1; }
+.fg-axis { font-family: var(--font-mono); font-size: 14px; fill: var(--muted); }
+.fg-axis-x { font-size: 17px; font-weight: 600; fill: var(--ink-2); }
+.fg-bar { fill: var(--accent); }
+.fg-val { font-family: var(--font-mono); font-weight: 600; font-size: 17px; fill: var(--ink); }
+/* the committees map */
+.mp-sea { fill: var(--sea); }
+.mp-grat { fill: none; stroke: #BFD3DC; stroke-width: 0.6; stroke-dasharray: 2 4; }
+.mp-landf { fill: var(--buff-2); stroke: var(--ink); stroke-width: 0.6; stroke-opacity: 0.75; }
+.mp-border { fill: none; stroke: var(--ink); stroke-opacity: 0.35; stroke-width: 0.9; stroke-dasharray: 5 3; }
+.mp-water { font-family: var(--font-display); font-style: italic; font-size: 17px; letter-spacing: 2px; fill: #5D8197; }
+.mp-land { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 3px; fill: var(--ink); fill-opacity: 0.42; }
+.mp-pin { fill: var(--accent); stroke: #FFFFFF; stroke-width: 3; }
+.mp-n { font-family: var(--font-mono); font-weight: 600; font-size: 16px; fill: #FFFFFF; }
+.mp-here { fill: var(--ink); }
+.mp-here-ring { fill: rgba(255, 255, 255, 0.5); stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 3; }
+/* no halos (Cam, 2026-12-01): weight and colour carry the labels */
+.mp-name { font-family: var(--font-display); font-weight: 800; font-size: 24px; fill: var(--ink); }
+.mp-sub { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; fill: var(--ink-2); }
+.mp-who { font-family: var(--font-display); font-weight: 700; font-size: 20.5px; fill: var(--accent-deep); }
+.mp-lead { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.mp-box rect { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.mp-credit { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+.beat > .b-figs:has(.fig-wsc-map) { max-width: 92vh; }
+/* the same frame as the corner inset, on a wrapper that clips, so the map fills
+   it to the rounded corners (Cam, 2026-12-01: the frame looked janky) */
+.b-fig.fig-wsc-map { border: 2.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 8px 22px rgba(27, 42, 51, 0.16); line-height: 0; background: var(--sea); }
+.b-figs .fig-wsc-map .fig { max-height: none; overflow: hidden; }
+/* the registration word cloud */
+.fig-cloud { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0.05em 0.5em; font-family: var(--font-display); line-height: 1.08; color: var(--accent); max-width: 30em; margin-inline: auto; text-align: center; }
+.fig-cloud .wc1 { font-size: 0.5em; color: var(--muted); }
+.fig-cloud .wc3 { font-size: 0.86em; }
+.fig-cloud .wc4 { font-size: 1.25em; font-weight: 600; }
+.fig-cloud .wc5 { font-size: 1.65em; font-weight: 700; }
+.fig-cloud .wc-ink { color: var(--ink); }
+.b-fig > .b-cap { margin: 0 0 0.6em; text-align: center; font-family: var(--font-mono); font-size: 0.45em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+/* icon rows */
+.b-icons { list-style: none; padding: 0; margin: 1.2em auto 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4em 2.4em; width: 100%; max-width: 50em; }
+.b-icons[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 34em; }
+.b-icons[data-n="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.b-figs .fig { max-height: 52vh; }
+.beat > .b-figs:has(.fig-wscpvm) { max-width: 96vh; }
+.beat-hold > .b-icons li { font-size: 0.64em; }
+.beat-hold > .b-icons .fi { font-size: 1.25em; }
+.beat-hold > .b-icons { gap: 1.1em 2.6em; margin-top: 0.9em; }
+.b-figs:has(.fig-regchart) { grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); max-width: 64em; }
+.fig-regchart .fig { max-height: 46vh; }
+.bo-fig .b-figs .fig { max-height: 31vh; }
+.ft-p:last-child:not(:first-of-type) { font-family: var(--font-mono); font-size: 0.5em; letter-spacing: 0.02em; line-height: 1.5; color: var(--muted); margin-top: 1.2em; }
+.b-icons li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5em; font-family: var(--font-display); font-size: 0.8em; line-height: 1.22; text-wrap: balance; }
+.fi { width: 2.4em; height: 2.4em; padding: 0.55em; border-radius: 50%; background: #FFFFFF; border: 1.5px solid var(--ink); fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.fi .fi-fill { fill: var(--accent); }
+/* a speaker's screen: photo on the left, their words on the right */
+#content > .beat.beat-feature { flex: 1 1 auto; min-height: 0; margin-block: 0; font-size: 1em; }
+#content:has(> .beat-feature)::after { flex-basis: 1vh; }
+.ft { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 2.6em; height: calc(100vh - var(--rb) - 14vh); align-items: end; }
+.ft-text { padding-bottom: 0.3em; }
+.ft-photo { margin: 0; height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.ft-photo img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: cover; border-radius: 0.6em; border: 1.5px solid var(--ink); cursor: zoom-in; }
+.ft-photo figcaption { margin-top: 0.55em; font-style: italic; font-size: 0.6em; color: var(--ink-2); text-wrap: pretty; }
+.ft-text .b-kicker { margin: 0; color: var(--accent); font-weight: 600; }
+.ft-text .b-head { font-size: 1.9em; margin-top: 0.12em; }
+.ft-p { font-family: var(--font-display); font-size: 0.84em; line-height: 1.3; margin: 0.65em 0 0; text-wrap: pretty; }
+.ft .b-icons { margin: 0.9em 0 0.3em; gap: 0.8em; max-width: none; }
+.ft .b-icons li { font-size: 0.68em; }
+/* a breakout with a diagram: the diagram above the steps */
+.bo.bo-fig .b-figs { margin: 0 0 0.5em; max-width: none; }
+.beat-breakout .bo.bo-fig .bo-steps li { font-size: 0.8em; margin-top: 0.4em; }
+.beat-breakout .bo.bo-fig { align-items: center; }
+/* objectives as a course: three stops and the harbour (2026-12-01) */
+.obj-route { position: relative; width: 100%; max-width: 64em; margin: 1.5em auto 0; padding-left: 4.6em; box-sizing: border-box; }
+.or { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1em; position: relative; }
+.or::before { content: ''; position: absolute; left: -4.2em; right: 12.5%; top: 1.05em; border-top: 2.5px dashed var(--accent); }
+.or li { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 0.74em; position: relative; }
+.or li > b { width: 2.2em; height: 2.2em; border-radius: 50%; background: var(--accent); color: #FFFFFF; font-family: var(--font-mono); font-weight: 600; font-size: 1.05em; display: grid; place-items: center; border: 3px solid #FFFFFF; box-shadow: 0 0 0 1.5px var(--accent); position: relative; z-index: 1; }
+.or li > span { margin-top: 0.75em; flex: 1; width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.92); border: 1.5px solid var(--ink); border-radius: 0.6em; padding: 0.75em 0.9em 0.9em; font-family: var(--font-display); line-height: 1.3; text-wrap: balance; display: flex; flex-direction: column; align-items: center; gap: 0.5em; }
+.or li > span .fi { width: 1.6em; height: 1.6em; padding: 0.4em; }
+.or .or-end > b { background: #FFFFFF; color: var(--ink); box-shadow: 0 0 0 2px var(--accent); padding: 0.32em; box-sizing: border-box; }
+.or .or-end > b .ico { width: 100%; height: 100%; display: block; }
+.or .or-end > span { border: 2.2px solid var(--accent); font-weight: 600; justify-content: center; }
+.or .or-end em { display: block; font-style: normal; font-family: var(--font-mono); font-size: 0.62em; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.or-fleet { position: absolute; left: 0; top: -0.75em; width: 3.9em; }
+.or-fleet svg { width: 100%; height: auto; display: block; }
+.beat-objectives > .b-intro { margin-top: 0.5em; }
+/* the Nations here today, by their logos (2026-12-01) */
+.b-logos { list-style: none; padding: 0; margin: 1.1em auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.1em 0; width: 100%; max-width: 60em; }
+.b-logos li { width: 20%; display: flex; flex-direction: column; align-items: center; gap: 0.5em; }
+.b-logos .lg { height: 4.1em; width: 84%; box-sizing: border-box; padding: 0.45em; background: #FFFFFF; border: 1.5px solid var(--rule); border-radius: 0.6em; display: flex; align-items: center; justify-content: center; }
+.b-logos .lg svg { max-height: 100%; max-width: 100%; height: 100%; width: auto; }
+.b-logos .lg-n { font-family: var(--font-display); font-size: 0.56em; line-height: 1.2; text-align: center; text-wrap: balance; }
+/* a speaker's screen: no inset, the words centred in their half with room to breathe */
+body.feature #port { display: none; }
+body.feature #head { right: 5vw; }
+.ft { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr); gap: 4vw; align-items: center; }
+.ft-text { padding: 0 1vw 0 0; max-width: 28em; justify-self: center; text-align: center; }
+.ft-text .ft-p { text-wrap: balance; }
+.ft-text .b-head { font-size: 2em; }
+.ft-p { font-size: 0.86em; line-height: 1.42; margin-top: 0.9em; }
+.ft .b-icons { margin: 1.1em 0 0.5em; }
+/* questions thought out into bubbles (2026-12-01): a person at the bottom, the
+   questions in bubbles round and above, small bubbles trailing to the head */
+#content > .beat.beat-think { margin-block: auto; }
+.think { position: relative; width: 100%; max-width: 64em; height: 54vh; margin: 1em auto 0; }
+.beat-think:has(.b-head:nth-child(2)) .think { height: 54vh; }
+body[data-b="s5-at-your-table"] .think { height: 50vh; margin-top: 0.6em; }
+.th-k { position: absolute; left: 50%; bottom: 14.5vh; transform: translateX(-50%); margin: 0; font-family: var(--font-mono); font-size: 0.5em; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+.th-person { position: absolute; left: 50%; bottom: 0; width: 13vh; transform: translateX(-50%); fill: var(--ink); }
+.th-b { position: absolute; width: 34%; box-sizing: border-box; background: #FFFFFF; border: 2px solid var(--ink); border-radius: 2.2em; padding: 0.9em 1.3em 1em 2.3em; font-family: var(--font-display); font-size: 0.86em; line-height: 1.28; text-wrap: balance; box-shadow: 0 6px 18px rgba(27, 42, 51, 0.1); }
+.th-b > i { position: absolute; left: 0.75em; top: 0.85em; width: 1.25em; height: 1.25em; border-radius: 50%; background: var(--accent); color: #FFFFFF; font-family: var(--font-mono); font-style: normal; font-weight: 600; font-size: 0.8em; display: grid; place-items: center; }
+.th-b > b { position: absolute; border: 2px solid var(--ink); border-radius: 50%; background: #FFFFFF; }
+.th-t1 { width: 1.1em; height: 1.1em; } .th-t2 { width: 0.65em; height: 0.65em; }
+/* four: two low at the sides, two high in the middle */
+.think[data-n="4"] .th-0 { left: 0; top: 50%; width: 31%; } .think[data-n="4"] .th-1 { left: 9%; top: 0; }
+.think[data-n="4"] .th-2 { right: 9%; top: 0; } .think[data-n="4"] .th-3 { right: 0; top: 50%; width: 31%; }
+.think[data-n="4"] .th-1, .think[data-n="4"] .th-2 { width: 38%; }
+/* three: sides and the top middle; two: either side; one: the middle */
+.think[data-n="3"] .th-0 { left: 0; top: 26%; } .think[data-n="3"] .th-1 { left: 33%; top: 0; } .think[data-n="3"] .th-2 { right: 0; top: 26%; }
+.think[data-n="2"] .th-0 { left: 6%; top: 12%; } .think[data-n="2"] .th-1 { right: 6%; top: 12%; }
+.think[data-n="1"] .th-0 { left: 30%; top: 6%; width: 40%; }
+/* trailing bubbles: from each bubble toward the head */
+.th-b:nth-child(odd) .th-t1, .think .th-b .th-t1 { bottom: -1.5em; }
+.th-b .th-t2 { bottom: -2.6em; }
+.think .th-0 .th-t1 { right: 12%; } .think .th-0 .th-t2 { right: 4%; }
+.think[data-n="4"] .th-1 .th-t1, .think[data-n="3"] .th-1 .th-t1, .think[data-n="1"] .th-0 .th-t1 { right: 30%; } .think[data-n="4"] .th-1 .th-t2, .think[data-n="3"] .th-1 .th-t2, .think[data-n="1"] .th-0 .th-t2 { right: 22%; }
+.think[data-n="4"] .th-2 .th-t1 { left: 30%; } .think[data-n="4"] .th-2 .th-t2 { left: 22%; }
+.think[data-n="4"] .th-3 .th-t1, .think[data-n="3"] .th-2 .th-t1, .think[data-n="2"] .th-1 .th-t1 { left: 12%; } .think[data-n="4"] .th-3 .th-t2, .think[data-n="3"] .th-2 .th-t2, .think[data-n="2"] .th-1 .th-t2 { left: 4%; }
+.think[data-n="3"] .th-1 .th-t1 { right: auto; left: 46%; } .think[data-n="3"] .th-1 .th-t2 { right: auto; left: 48%; bottom: -2.8em; }
+/* an explanation-only breakout: diagram and steps side by side */
+.beat-breakout .bo.bo-fig:not(:has(.bo-qs)) { grid-template-columns: minmax(0, 1fr); width: 100%; }
+.bo.bo-fig:not(:has(.bo-qs)) .bo-main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 3em; align-items: center; }
+.bo.bo-fig:not(:has(.bo-qs)) .b-figs { margin: 0; }
+.bo.bo-fig:not(:has(.bo-qs)) .b-figs .fig { max-height: 56vh; }
+.beat-breakout .bo.bo-fig:not(:has(.bo-qs)) .bo-steps li { font-size: 0.92em; margin-top: 0.7em; }
+/* arrival screens: the session's points as waypoints on a course, not a white card
+   with bullets (Cam, 2026-12-01: the box 'sits terribly') */
+#content .beat-arrive:has(.b-items) > .b-items { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0.2em 0 0.4em 2.3em; position: relative; align-self: center; }
+#content .beat-arrive > .b-items::before { content: ''; position: absolute; left: 0.62em; top: 1.05em; bottom: 1.2em; border-left: 2.5px dashed var(--accent); opacity: 0.75; }
+#content .beat-arrive .b-items li { position: relative; padding-left: 0; margin-top: 1em; font-family: var(--font-display); font-size: 0.86em; line-height: 1.3; text-wrap: balance; }
+#content .beat-arrive .b-items li::before { left: -2.22em; top: 0.3em; width: 0.78em; height: 0.78em; transform: none; border-radius: 50%; background: var(--ground); border: 2.5px solid var(--accent); box-sizing: border-box; }
+#content .beat-arrive .b-items li:not(.b-lead):first-child::before, #content .beat-arrive .b-items .b-lead + li::before { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+#content .beat-arrive .b-items .b-lead { margin-top: 0; font-family: var(--font-mono); font-size: 0.5em; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+#content .beat-arrive .b-items .b-lead::before { display: none; }
+/* the day line: click a stop to go there; click the day to go to the other day */
+.rb-tick { cursor: pointer; }
+.rb-tick::before { content: ''; position: absolute; left: -1.3em; top: -1.6em; width: 2.6em; height: 3.6em; }
+.rb-tick b { transition: transform 150ms; }
+.rb-tick:hover b { transform: scale(1.22); }
+.rb-tick:hover span { color: var(--ink); }
+.rb-left { cursor: pointer; }
+.rb-left:hover .rb-day { text-decoration: underline; text-underline-offset: 0.25em; }
+.rb-left small { font-size: 0.82em; color: var(--muted); letter-spacing: 0.04em; }
 </style>
 <link rel="stylesheet" href="edits.css">
 </head>
 <body>
-<div class="draft-tag">Draft</div>
+
 <div id="sea" aria-label="Journey chart"></div>
 <div id="caption" aria-live="polite"></div>
 <main id="sheet">
@@ -261,7 +462,7 @@ body { --rb: clamp(84px, 11.5vh, 130px); }
   <div id="content" aria-live="polite"></div>
 </main>
 <footer id="ribbon">
-  <div class="rb-left"><b class="rb-day"></b></div>
+  <div class="rb-left" role="button" tabindex="0" title="Go to the other day"><b class="rb-day"></b><small class="rb-other"></small></div>
   <div class="rb-line"></div>
   <div class="rb-nav"><button type="button" data-go="prev" aria-label="Back">‹</button><button type="button" data-go="next" aria-label="Next">›</button></div>
 </footer>
@@ -286,10 +487,11 @@ body { --rb: clamp(84px, 11.5vh, 130px); }
     var list = E.map(function (e, k) { return { e: e, k: k }; }).filter(function (o) { return o.e.day === d; });
     d0 = list[0].e.start; d1 = list[list.length - 1].e.start;
     line.innerHTML = '<div class="rb-base"></div><div class="rb-wake"></div>' + list.map(function (o) {
-      return '<div class="rb-tick ' + (o.e.kind === 'session' ? 's' : 'h') + '" data-k="' + o.k + '" style="left:' + x(o.e.start).toFixed(2) + '%"><b>' + (o.e.kind === 'session' ? o.e.n : D.anchor) + '</b><span>' + o.e.t.replace(' am', '').replace(' pm', '') + '</span></div>';
+      return '<div class="rb-tick ' + (o.e.kind === 'session' ? 's' : 'h') + '" data-k="' + o.k + '" title="' + D.esc(o.e.t + ' · ' + o.e.title) + '" style="left:' + x(o.e.start).toFixed(2) + '%"><b>' + (o.e.kind === 'session' ? o.e.n : D.anchor) + '</b><span>' + o.e.t.replace(' am', '').replace(' pm', '') + '</span></div>';
     }).join('') + '<div class="rb-fleet">' + D.fleet + '</div>';
     ticks = D.all('.rb-tick', line);
     document.querySelector('.rb-day').textContent = DAY[d];
+    document.querySelector('.rb-other').textContent = d === 1 ? 'Day Two ›' : '‹ Day One';
   }
   // Step-by-step reveal: points marked "rv" come up one at a time. Arriving
   // forwards shows the first; coming back to a screen shows them all.
@@ -299,6 +501,7 @@ body { --rb: clamp(84px, 11.5vh, 130px); }
     var b = B[i];
     // An arrival screen with an agenda card also takes the smaller inset, so the
     // card isn't jammed under it (Cam, 2026-11-17: "too busy in this corner").
+    document.body.classList.toggle('feature', b.type === 'feature'); // a speaker's screen hides the inset
     document.body.classList.toggle('dense', !!b.board || b.type === 'breakout' || b.mission === 'edit' || (b.type === 'arrive' && E[b.e].items.length > 0) || (b.photos || []).some(function (p) { return p.indexOf('/doc-') > 0; }));
     document.body.dataset.b = b.id || ''; // edits.css styles one screen by this
     content.innerHTML = D.beatHTML(i); content.scrollTop = 0;
@@ -313,7 +516,7 @@ body { --rb: clamp(84px, 11.5vh, 130px); }
   // Nothing goes under the inset chart. After a screen is laid out, anything
   // that would run under it is narrowed (text) or moved down (a board, a
   // timer, a card), and the check repeats until the screen is clear.
-  var TEXT = '.b-title, .b-purpose, .b-kicker, .b-head, .b-qs, .b-ph, .b-lines, .b-intro, .b-objs, .b-target, .b-plan, .b-back, .bo-main, .b-nations, .ms-draft, .ms-work, .b-photos';
+  var TEXT = '.think, .obj-route, .b-logos, .b-title, .b-purpose, .b-kicker, .b-head, .b-qs, .b-ph, .b-lines, .b-intro, .b-objs, .b-target, .b-plan, .b-back, .bo-main, .b-nations, .ms-draft, .ms-work, .b-photos, .b-figs, .b-icons, .b-by';
   var MOVE = '.b-board, .bo-qs, .b-cues, .b-route, .beat-arrive > .b-items';
   function avoid() {
     var art = content.firstElementChild;
@@ -365,6 +568,12 @@ body { --rb: clamp(84px, 11.5vh, 130px); }
     go: track.go, home: track.home, end: track.end, jump: track.jump,
   };
   document.querySelector('.rb-nav').addEventListener('click', function (ev) { var t = ev.target.closest('[data-go]'); if (t) { D.nav[t.dataset.go](); t.blur(); } });
+  // Click a stop on the day line to sail there (Cam, 2026-12-01); click the day to go to the other day.
+  line.addEventListener('click', function (ev) { var t = ev.target.closest('.rb-tick'); if (t && D.first[+t.dataset.k] != null) D.nav.go(D.first[+t.dataset.k]); });
+  document.querySelector('.rb-left').addEventListener('click', function () {
+    var k = E.findIndex(function (e) { return e.day !== day; });
+    if (k >= 0) D.nav.jump(D.first[k]);
+  });
   buildLine(E[B[D.startBeat].e].day);
   track.jump(D.startBeat);
 })();
