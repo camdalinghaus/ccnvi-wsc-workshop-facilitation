@@ -225,6 +225,9 @@ body { --rb: clamp(84px, 11.5vh, 130px); }
 .has-board > .b-mission { margin-top: 0.8em; }
 .has-board .ms-draft p { max-width: none; text-align: center; font-size: 1.05em; text-wrap: balance; }
 .ms-draft { margin-inline: auto; }
+/* flagged words and their note, in red (Cam, 2026-12-03) */
+.ms-draft mark.ms-flag { background: none; color: #C62828; font-weight: 700; }
+#content .b-mission .ms-draft p.ms-note { margin-top: 0.7em; max-width: none; font-family: var(--font-mono); font-size: 0.5em; line-height: 1.4; color: #C62828; text-align: center; text-wrap: balance; }
 .has-board .ms-draft .ms-k, .ms-work .ms-k { text-align: center; }
 /* a board that only shows earlier notes stays away until there are some */
 .beat:has(.board[data-ro="1"]):not(:has(.bd-notes li)) > .b-board { display: none; }
@@ -267,6 +270,7 @@ body { --rb: clamp(84px, 11.5vh, 130px); }
 .fg-lab-on { fill: var(--accent); font-weight: 600; }
 .fg-arrow { fill: none; stroke: var(--ink); stroke-width: 2.2; }
 .fg-arrow-soft { stroke: var(--accent); stroke-dasharray: 5 4; }
+.fg-arrow-solid { stroke: var(--accent); stroke-width: 2.2; }
 .fg-headp { fill: var(--ink); }
 .fg-heada { fill: var(--accent); }
 .fg-circ { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linecap: round; }
@@ -293,6 +297,11 @@ body { --rb: clamp(84px, 11.5vh, 130px); }
 .fg-title { font-family: var(--font-display); font-weight: 700; font-size: 25px; fill: var(--ink); }
 .fg-node { fill: #FFFFFF; stroke: var(--ink); stroke-width: 1.8; }
 .fg-node-gov { fill: var(--ground-2); }
+/* 9:15 Day 2 structure (2026-12-03) */
+.fg-link { fill: none; stroke: var(--ink); stroke-width: 2; }
+.fg-node-back { fill: #FFFFFF; stroke: var(--ink-2); stroke-width: 1.4; }
+.fg-seat { fill: #FFFFFF; stroke: var(--ink); stroke-width: 1.8; }
+.beat > .b-figs:has(.fig-structure) { max-width: 98vh; }
 .fg-node-ghost { fill: rgba(255, 255, 255, 0.6); stroke: var(--muted); stroke-dasharray: 5 4; }
 .fg-nlab { font-family: var(--font-display); font-weight: 600; font-size: 19px; fill: var(--ink); }
 .fg-thin { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }

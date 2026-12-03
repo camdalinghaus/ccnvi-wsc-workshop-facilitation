@@ -188,8 +188,10 @@
   // like the notes, and "Copy text" puts it on the clipboard.
   var draftIsPh = /^\[/.test(D.mission), draftText = D.mission.replace(/^\[|\]$/g, '');
   var working = function () { return store.mission != null ? store.mission : draftIsPh ? '' : draftText; };
+  // Words flagged for discussion show in red, with a note under the draft (Cam, 2026-12-03).
+  function flagged(h) { var f = D.missionFlag && esc(D.missionFlag); return f && h.indexOf(f) >= 0 ? h.replace(f, '<mark class="ms-flag">' + f + '</mark>') : h; }
   function missionHTML(mode) {
-    var h = '<div class="ms-draft">' + (draftIsPh && mode !== 'edit' ? '' : '<span class="ms-k">Current draft</span>') + '<p' + (draftIsPh ? ' class="b-ph"' : '') + '>' + esc(draftText) + '</p></div>';
+    var h = '<div class="ms-draft">' + (draftIsPh && mode !== 'edit' ? '' : '<span class="ms-k">Current draft</span>') + '<p' + (draftIsPh ? ' class="b-ph"' : '') + '>' + flagged(esc(draftText)) + '</p>' + (D.missionNote && !draftIsPh ? '<p class="ms-note">' + esc(D.missionNote) + '</p>' : '') + '</div>';
     if (mode === 'edit') h += '<div class="ms-work"><span class="ms-k">Working version</span><textarea class="ms-in" data-mission rows="4" placeholder="Type the working version here" aria-label="Working version of the mission statement"></textarea><button type="button" class="ms-copy">Copy text</button></div>';
     return '<div class="b-mission ms-' + mode + '">' + h + '</div>';
   }
